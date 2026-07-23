@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: order-service
+
+payment-service:
+  base-url: ${PAYMENT_SERVICE_BASE_URL:http://localhost:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,metrics
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentService:
+        failure-rate-threshold: 50
+        slow-call-rate-threshold: 80
+        slow-call-duration-threshold: 2s
+        minimum-number-of-calls: 5
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+      recommendationService:
+        failure-rate-threshold: 50
+        minimum-number-of-calls: 3
+        sliding-window-size: 5
+        wait-duration-in-open-state: 10s
+        register-health-indicator: true
+  retry:
+    instances:
+      paymentService:
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+      userService:
+        max-attempts: 3
+        wait-duration: 1s
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+  ratelimiter:
+    instances:
+      searchApi:
+        limit-for-period: 5
+        limit-refresh-period: 10s
+        timeout-duration: 0s
+        register-health-indicator: true
+  thread-pool-bulkhead:
+    instances:
+      imageProcessing:
+        max-thread-pool-size: 3
+        core-thread-pool-size: 2
+        queue-capacity: 2
+  timelimiter:
+    instances:
+      reportService:
+        timeout-duration: 3s
+        cancel-running-future: true
+
+logging:
+  level:
+    com.example.resilience.order: INFO
+    io.github.resilience4j: INFO
