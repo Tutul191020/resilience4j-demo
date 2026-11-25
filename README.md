@@ -1,7 +1,5 @@
 # Resilience4j Circuit Breaker Demo
 
-> **Companion repo** for the Medium article: [Why Your App Keeps Crashing: Meet the Bouncer That Saves Distributed Systems](https://medium.com) *(replace with your post URL)*
-
 A hands-on Spring Boot demo that lets you **see** Circuit Breaker state transitions (CLOSED → OPEN → HALF_OPEN), Retry, Fallback, Rate Limiter, Bulkhead, and Time Limiter in action — not just read about them.
 
 ## The Story in One Minute
